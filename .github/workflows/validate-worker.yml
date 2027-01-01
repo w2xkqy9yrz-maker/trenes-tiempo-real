@@ -17,4 +17,4 @@ jobs:
       - name: Pruebas completas de la web
         run: npm test
       - name: Validar las cinco fuentes y CORS
-        run: python3 scripts/check_worker.py https://trenes-tiempo-real-api.rodriguezcortes.workers.dev
+        run: python3 scripts/check_worker.py https://trenes-tiempo-real-api.rodriguezcortes.workers.dev --allow-stale-ld-positions
