@@ -11,7 +11,7 @@ import urllib.request
 if len(sys.argv) != 2 or not re.fullmatch(r'https://trenes-tiempo-real-api\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.workers\.dev/?', sys.argv[1]):
     sys.exit('Uso: python3 scripts/check_worker.py https://trenes-tiempo-real-api.TU-SUBDOMINIO.workers.dev')
 origin = 'https://w2xkqy9yrz-maker.github.io'
-req = urllib.request.Request(sys.argv[1].rstrip('/') + '/api/state', headers={'Origin': origin})
+req = urllib.request.Request(sys.argv[1].rstrip('/') + '/api/state', headers={'Origin': origin, 'User-Agent': 'TrenesTiempoReal-HealthCheck/1.0 (+https://github.com/w2xkqy9yrz-maker/trenes-tiempo-real)'})
 try:
     with urllib.request.urlopen(req, timeout=30) as resp:
         if resp.headers.get('Access-Control-Allow-Origin') != origin:
