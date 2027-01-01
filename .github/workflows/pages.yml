@@ -27,7 +27,7 @@ jobs:
           restore-keys: renfe-gtfs-
       - name: Configurar URL pública del Worker (opcional)
         env:
-          RENFE_API_BASE: ${{ vars.RENFE_API_BASE }}
+          RENFE_API_BASE: ${{ vars.RENFE_API_BASE || 'https://trenes-tiempo-real-api.rodriguezcortes.workers.dev' }}
         run: python scripts/configure_worker.py
       - name: Preparar horarios y datos oficiales
         run: python scripts/collect.py --catalog
