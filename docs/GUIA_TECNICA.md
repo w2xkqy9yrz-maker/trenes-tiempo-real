@@ -2,7 +2,7 @@
 
 # Guía técnica de Vía · Trenes en tiempo real
 
-Web publicada en [GitHub Pages](https://w2xkqy9yrz-maker.github.io/trenes-tiempo-real/). Mapa de España peninsular, listado con buscador, detalle con GPS, estaciones, horario, previsiones publicadas, andén e incidencias. Diseño adaptable al móvil. Consulta automática cada cinco minutos mientras la página está abierta y botón manual.
+Web publicada en [GitHub Pages](https://w2xkqy9yrz-maker.github.io/trenes-tiempo-real/). Mapa de España peninsular, listado con buscador, detalle con GPS, estaciones, horario, previsiones publicadas, andén e incidencias. Diseño adaptable al móvil. Consulta automática cada minuto con conexión directa y pestaña visible, o cada cinco minutos en segundo plano o respaldo y botón manual.
 
 ## Publicarla en tu repositorio
 
@@ -18,21 +18,19 @@ El repositorio original ya está publicado mediante GitHub Actions. Estas instru
 
 GitHub Pages sirve archivos estáticos y las respuestas de Renfe probadas no incluían el permiso CORS necesario para leerlas directamente desde otro dominio. El pequeño servicio `worker/index.js` consulta únicamente cinco URL fijas de Renfe y devuelve JSON al navegador.
 
-1. En una cuenta de Cloudflare con Workers disponible, despliega la carpeta `worker`. Desde una terminal dentro de esa carpeta: `npx wrangler deploy`. Completa el inicio de sesión de Cloudflare cuando lo solicite. Revisa las condiciones y límites de tu cuenta antes de activar el servicio.
-2. Copia la URL HTTPS `workers.dev` que devuelva el despliegue.
-3. En `web/config.js`, cambia la propiedad `apiBase` por esa URL como texto. Por ejemplo, usando **tu URL real**:
+1. Consulta primero el plan de tu cuenta Cloudflare y el Worker `trenes-tiempo-real-api`, si ya existe. Desde el proyecto: `cd worker && npx wrangler@4 deploy --dry-run` compila sin publicar.
+2. **Solo tras aprobar el despliegue:** autentica Wrangler (`npx wrangler@4 login`), confirma la cuenta con `npx wrangler@4 whoami`, revisa que el Worker no tenga otros usos y ejecuta `npx wrangler@4 deploy` desde la carpeta `worker`. Copia la URL real HTTPS workers.dev (sin /api/state).
+3. Desde el directorio raíz del proyecto comprueba el Worker: `python3 scripts/check_worker.py "https://trenes-tiempo-real-api.TU-SUBDOMINIO.workers.dev"`. Usa tu URL real. Si alguna fuente falla o la hora no es reciente, no actives hasta investigar.
+4. En GitHub Settings → Secrets and variables → Actions → Variables crea la variable de repositorio **RENFE_API_BASE** con la URL validada. También puedes usar `gh variable set RENFE_API_BASE --body "$WORKER_URL" --repo w2xkqy9yrz-maker/trenes-tiempo-real`. El workflow genera el config público al construir Pages. No es un secreto ni una clave.
+5. Tras integrar la propuesta en main, comprueba el workflow y la web. Debe indicar **Conexión directa a Renfe** cuando funcionan las cinco fuentes; si falta alguna, muestra las fuentes directas, de instantánea o de memoria. Elimina la variable y vuelve a lanzar Pages para desactivar la conexión directa.
 
-   ```js
-   window.TRAINS_CONFIG = { apiBase: 'https://TU-WORKER.TU-SUBDOMINIO.workers.dev' };
-   ```
+`ALLOWED_ORIGIN` permite el origen de GitHub Pages; no es autenticación. No se necesitan credenciales de Renfe. El Worker solo consulta cinco URL fijas, por GET, con espera máxima de 15 segundos por fuente. La caché conjunta dura 20 segundos por centro de datos, solo para respuestas completas; las respuestas parciales no se almacenan en la caché agregada. Si fallan las cinco fuentes devuelve 502.
 
-4. Sube el cambio a GitHub y espera a la publicación. La barra de estado debe indicar **Conexión al servicio de datos**.
+La consulta directa es cada minuto con la pestaña visible; si todo falla, o en segundo plano, cada cinco minutos. La caché no evita que cada consulta del visitante cuente para el límite de Cloudflare. El botón permite consulta manual; no acelera la publicación de Renfe. En caso de fallo por fuente, se recupera la instantánea o los datos anteriores si son más nuevos, mostrando errores y horas reales.
 
-`ALLOWED_ORIGIN` en `worker/wrangler.toml` está configurado para `https://w2xkqy9yrz-maker.github.io`. Si cambias el dominio de la web, actualiza ese valor y vuelve a desplegar el Worker. No se necesitan claves de Renfe. La restricción de origen evita lecturas de otros sitios desde navegadores; no es un sistema de autenticación ni evita todo uso externo. El servicio aplica un tiempo máximo de espera por fuente y comunica los fallos por separado.
+GitHub Actions sigue preparando los horarios y `web/data/realtime.json` cada 15 minutos solicitados (minutos 07, 22, 37, 52 UTC), además de cada push a main o ejecución manual. No es una garantía: GitHub puede retrasar, omitir o desactivar las ejecuciones en repositorios públicos tras 60 días sin actividad. Revisa Actions y la hora de la instantánea al menos semanalmente; no dependas de ejecuciones programadas como actividad suficiente. Si se desactiva, rehabilita el workflow desde Actions y lánzalo manualmente. El Worker no necesita cron ni depende de que el repositorio tenga actividad. El catálogo de horarios sí depende de Pages.
 
-Con el Worker, el botón y el temporizador vuelven a consultar las fuentes (caché de origen del Worker: hasta 20 segundos). Cada visitante consulta al abrir, al pulsar el botón y cada cinco minutos. Los navegadores pueden suspender los temporizadores de pestañas en segundo plano; se vuelve a consultar al recuperar la pestaña si han pasado cinco minutos.
-
-Sin Worker, la web funciona con `web/data/realtime.json`, publicado por GitHub Actions con un cron solicitado cada cinco minutos. El botón **solo relee la última instantánea publicada**, y lo indica en pantalla. GitHub puede retrasar u omitir ejecuciones; en repositorios públicos desactiva los cron tras 60 días sin actividad. No es un servicio con frecuencia garantizada. Véase [documentación de GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+Fuentes: [límites de Workers](https://developers.cloudflare.com/workers/platform/limits/), [cron de GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule), [facturación Actions](https://docs.github.com/en/billing/concepts/product-billing/github-actions).
 
 ## Verla en tu ordenador
 
@@ -62,7 +60,7 @@ Los ZIP oficiales de horarios se guardan temporalmente en `.cache/` y se renueva
 
 - **Integrado:** fuentes abiertas de Renfe para Cercanías y Rodalies, AV, media y larga distancia, horarios y avisos del canal abierto de Cercanías. Solo se muestran vehículos presentes en esas fuentes.
 - **Sin integración:** Portugal, FGC, Euskotren, Iryo, Ouigo y otros operadores. No se ofrece cobertura total de todos los trenes o comunidades.
-- **Frecuencia oficial:** GPS de Cercanías cada 20 segundos; GPS AV/LD/MD cada 15 minutos; previsiones AV/LD/MD cada 30 segundos; avisos cada 20 segundos. Consultar cada cinco minutos no acelera la publicación de Renfe.
+- **Frecuencia oficial:** GPS de Cercanías cada 20 segundos; GPS AV/LD/MD cada 15 segundos según la ficha actualizada el 31/12/2026; previsiones AV/LD/MD cada 30 segundos; avisos cada 20 segundos. Consultar más a menudo no acelera la publicación de Renfe. Los umbrales de antigüedad existentes se mantienen hasta medir el comportamiento real.
 - **Antigüedad:** se considera antiguo un GPS de Cercanías con más de 3 minutos o AV/LD/MD con más de 20. Son umbrales de esta aplicación. Las posiciones antiguas se distinguen en gris y no se cuentan como GPS reciente. Un fallo de fuente también marca sus vehículos como no confirmados.
 - Si falta la hora individual del GPS, se usa la hora del conjunto **indicándolo**. No es una garantía de la antigüedad de cada posición individual.
 - No se simulan posiciones ni movimiento. Se muestra el estado que publica el operador. Estar en el listado no asegura que el tren esté en marcha en ese instante. Existe un filtro de estado en movimiento y otro de GPS reciente.

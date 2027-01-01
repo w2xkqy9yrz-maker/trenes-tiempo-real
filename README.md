@@ -12,7 +12,7 @@ Este es el repositorio público del proyecto. Puedes descargar el código, estud
 - **Trenes en servicio:** buscar por tren, línea o estación, filtrar y consultar recorridos, paradas, horarios y previsiones cuando existen.
 - **Incidencias:** leer los avisos presentes en el canal abierto de Cercanías y Rodalies de Renfe.
 - **Notificaciones:** elegir qué avisos quieres recibir, seguir un servicio, línea o número de tren, añadir sonido o notificaciones del navegador, o **no recibir ninguna**. Las preferencias se guardan en tu navegador y empiezan desactivadas.
-- **Actualización:** consulta automática cada cinco minutos mientras la web está abierta y botón para volver a consultar los datos disponibles.
+- **Actualización:** consulta automática cada minuto con conexión directa y pestaña visible, o cada cinco minutos en segundo plano o respaldo y botón para volver a consultar los datos disponibles.
 
 La web utiliza datos publicados por Renfe, no trenes simulados. Es un proyecto independiente, sin afiliación con Renfe, Adif u OpenAI. Codex se ha utilizado para desarrollar el proyecto; las posiciones, horarios y avisos proceden de las fuentes ferroviarias indicadas abajo.
 
@@ -41,7 +41,7 @@ Para ejecutar las pruebas, utiliza **Node.js 20 o posterior**:
 npm test
 ```
 
-No hace falta instalar dependencias npm para estas pruebas. Las instrucciones de actualización de datos, GitHub Pages y el intermediario opcional de Cloudflare están en la [guía técnica](docs/GUIA_TECNICA.md).
+No hace falta instalar dependencias npm para estas pruebas. Las instrucciones de actualización de datos, GitHub Pages y el intermediario de Cloudflare están en la [guía técnica](docs/GUIA_TECNICA.md).
 
 ## Enviar mejoras para la web pública
 
@@ -65,7 +65,7 @@ Consulta [CONTRIBUTING.md](CONTRIBUTING.md) para los detalles. Puedes contribuir
 
 El proyecto integra las fuentes abiertas de **Renfe para Cercanías y Rodalies, media distancia, larga distancia y alta velocidad**. Solo aparecen los vehículos y campos que esas fuentes publican. No representa todos los trenes de España ni incluye actualmente Portugal, FGC, Euskotren, Iryo, Ouigo u otros operadores.
 
-La publicación del GPS de media y larga distancia se anuncia cada **15 minutos**. La consulta de la web cada cinco minutos no hace que el operador publique antes. En modo instantánea, el botón vuelve a leer el último archivo de GitHub Actions; sus ejecuciones pueden retrasarse. La pantalla muestra la antigüedad y los errores de las fuentes.
+Renfe anuncia GPS de media y larga distancia cada **15 segundos** en su ficha de datos (actualizada el 31/12/2026). La aplicación no garantiza esa frecuencia por vehículo; comprueba las horas de origen. En modo instantánea, el botón vuelve a leer el último archivo de GitHub Actions; sus ejecuciones pueden retrasarse. La pantalla muestra la antigüedad y los errores de las fuentes.
 
 Las rutas dibujadas unen estaciones de forma esquemática. Las notificaciones dependen de datos recientes y de la web abierta; una detención observada puede ser una parada normal. Esta herramienta informa sobre viajes y **no es un sistema de seguridad ferroviaria**.
 
