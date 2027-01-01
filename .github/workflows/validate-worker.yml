@@ -1,0 +1,20 @@
+name: Validar conexion directa Renfe
+on:
+  push:
+    branches: [revision/renfe-directo]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pruebas completas de la web
+        run: npm test
+      - name: Validar las cinco fuentes y CORS
+        run: python3 scripts/check_worker.py https://trenes-tiempo-real-api.rodriguezcortes.workers.dev --allow-stale-ld-positions
