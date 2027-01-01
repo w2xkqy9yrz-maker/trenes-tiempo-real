@@ -5,6 +5,7 @@ import json
 import re
 import sys
 import time
+import urllib.error
 import urllib.request
 
 if len(sys.argv) != 2 or not re.fullmatch(r'https://trenes-tiempo-real-api\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.workers\.dev/?', sys.argv[1]):
@@ -16,6 +17,10 @@ try:
         if resp.headers.get('Access-Control-Allow-Origin') != origin:
             sys.exit('ERROR: CORS no permite la web de GitHub Pages.')
         state = json.load(resp)
+except urllib.error.HTTPError as e:
+    print(f'HTTP {e.code} | server={e.headers.get("Server", "?")} | content-type={e.headers.get("Content-Type", "?")}')
+    print('Respuesta:', e.read(250).decode('utf-8', 'replace').replace('\n', ' '))
+    sys.exit('NO ACTIVAR hasta revisar la respuesta HTTP del Worker.')
 except (OSError, ValueError) as e:
     sys.exit(f'ERROR: {e}')
 keys = ('cer_positions','ld_positions','cer_updates','ld_updates','alerts')
